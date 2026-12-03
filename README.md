@@ -336,3 +336,26 @@ After editing `packages/vista/src`, rebuild `packages/vista/dist` (committed).
 - Docs: https://vistajs.pages.dev/docs/getting-started/first-steps
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [developer.md](developer.md) · [AGENTS.md](AGENTS.md)
 - Contribution / CI notes for maintainers stay in those files; app authors start with the four paths above.
+
+
+## Install on Kubernetes
+
+### Helm (simplest)
+```bash
+helm repo add repo https://charts.example.com
+helm repo update
+helm install my-vista repo/vista \
+  --set env.vista_JWT_SECRET=$(openssl rand -hex 32)
+```
+
+### kubectl (raw manifests)
+```bash
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl create secret generic vista-secret --from-literal=jwt-secret=$(openssl rand -hex 32)
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/ingress.yaml
+```
+
+Wait for rollout: `kubectl rollout status deploy/vista -n vista`
